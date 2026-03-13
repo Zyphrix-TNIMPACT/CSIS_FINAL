@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Camera, AlertTriangle, Flame, Users, Car, Activity } from 'lucide-react';
+import { Camera, AlertTriangle, Flame, Users, Car, Activity, Video } from 'lucide-react';
+import { useNotifications } from '../utils/notificationSystem';
+import DetectionInfo from '../components/DetectionInfo';
 import './Dashboard.css';
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+  const notificationSystem = useNotifications();
   const [cameras, setCameras] = useState([
     { id: 1, name: 'Camera 1', riskScore: 0, workers: 0, vehicles: 0, status: 'low', frame: null },
     { id: 2, name: 'Camera 2', riskScore: 0, workers: 0, vehicles: 0, status: 'low', frame: null },
@@ -14,6 +19,10 @@ const Dashboard = () => {
   const [alerts, setAlerts] = useState([]);
   const [incidents, setIncidents] = useState([]);
   const [isConnected, setIsConnected] = useState(false);
+  const [activeDemo, setActiveDemo] = useState(null);
+  const [demoState, setDemoState] = useState({
+    id: 'demo', name: 'AI Demo Mode', riskScore: 0, workers: 0, vehicles: 0, status: 'low', frame: null
+  });
   const wsRef = useRef(null);
 
   // WebSocket connection
@@ -35,7 +44,18 @@ const Dashboard = () => {
       console.log('📨 Received:', data.type);
 
       if (data.type === 'camera_update') {
-        updateCameraData(data);
+        if (data.camera_id === 'demo') {
+          setDemoState(prev => ({
+            ...prev,
+            frame: data.frame,
+            riskScore: data.risk_score,
+            workers: data.workers_count,
+            vehicles: data.vehicles_count,
+            status: data.severity
+          }));
+        } else {
+          updateCameraData(data);
+        }
       } else if (data.type === 'alert') {
         addAlert(data);
       }
@@ -79,10 +99,16 @@ const Dashboard = () => {
     }
   };
 
+  const handleDemoSelect = (videoPath, demoId) => {
+    setActiveDemo(demoId);
+    // When demo is selected, stop camera 1 and start demo instead
+    startCamera('demo', videoPath);
+  };
+
   const updateCameraData = (data) => {
     setCameras(prevCameras => 
       prevCameras.map(cam => 
-        cam.id === data.camera_id ? {
+        String(cam.id) === String(data.camera_id) ? {
           ...cam,
           riskScore: data.risk_score,
           workers: data.workers_count,
@@ -104,7 +130,24 @@ const Dashboard = () => {
       time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
     };
 
-    setAlerts(prev => [newAlert, ...prev].slice(0, 5)); // Keep only last 5 alerts
+    setAlerts(prev => [newAlert, ...prev].slice(0, 5));
+
+    // Trigger browser notification
+    if (alertData.severity === 'critical' || alertData.severity === 'high') {
+      notificationSystem.sendCriticalAlert({
+        message: alertData.message,
+        severity: alertData.severity
+      });
+    }
+
+    // Trigger IERRE for critical incidents
+    if (alertData.severity === 'critical') {
+      notificationSystem.triggerIERRE({
+        message: alertData.message,
+        severity: alertData.severity,
+        camera: alertData.camera_id
+      });
+    }
   };
 
   const fetchIncidents = async () => {
@@ -137,33 +180,37 @@ const Dashboard = () => {
     <div className="dashboard">
       <nav className="top-nav">
         <div className="nav-left">
-          <div className="logo">CSIS</div>
+          <div className="logo">
+            <img src="/logo.png" alt="CSIS" className="nav-logo" />
+            <span>CSIS</span>
+          </div>
           <div className="nav-links">
-            <a href="#" className="active">Dashboard</a>
-            <a href="#cameras">Cameras</a>
-            <a href="#incidents">Incidents</a>
-            <a href="#analytics">Analytics</a>
-            <a href="#settings">Settings</a>
+            <a href="#" className="active" onClick={(e) => { e.preventDefault(); navigate('/dashboard'); }}>Dashboard</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/cameras'); }}>Cameras</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/digital-twin'); }}>Digital Twin</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/incidents'); }}>Incidents</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/analytics'); }}>Analytics</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/settings'); }}>Settings</a>
           </div>
         </div>
-        <button className="logout-btn">Logout</button>
+        <button className="logout-btn" onClick={() => navigate('/login')}>Logout</button>
       </nav>
 
       <div className="dashboard-content">
         <aside className="sidebar">
-          <div className="sidebar-item active">
+          <div className="sidebar-item active" onClick={() => navigate('/dashboard')}>
             <Camera size={20} />
             <span>Live Monitoring</span>
           </div>
-          <div className="sidebar-item">
+          <div className="sidebar-item" onClick={() => navigate('/cameras')}>
             <Activity size={20} />
             <span>Safety Zones</span>
           </div>
-          <div className="sidebar-item">
+          <div className="sidebar-item" onClick={() => navigate('/incidents')}>
             <AlertTriangle size={20} />
             <span>Incident Center</span>
           </div>
-          <div className="sidebar-item">
+          <div className="sidebar-item" onClick={() => navigate('/analytics')}>
             <Activity size={20} />
             <span>Risk Analytics</span>
           </div>
@@ -181,6 +228,70 @@ const Dashboard = () => {
           <h1 className="page-title">AI Safety Command Center</h1>
           
           <div className="camera-grid">
+            {/* Demo Section */}
+            <motion.div
+              className={`camera-card demo-card ${activeDemo ? 'active' : ''}`}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="camera-header demo-header">
+                <span className="camera-name">🚀 AI DEMO MODULE</span>
+                <span className="status-badge demo">VIDEO MODE</span>
+              </div>
+
+              <div className="demo-controls">
+                <button 
+                  className={activeDemo === 1 ? 'active' : ''} 
+                  onClick={() => handleDemoSelect('static/videos/demo1.mp4', 1)}
+                >
+                  Demo 1
+                </button>
+                <button 
+                  className={activeDemo === 2 ? 'active' : ''} 
+                  onClick={() => handleDemoSelect('static/videos/demo2.mp4', 2)}
+                >
+                  Demo 2
+                </button>
+                <button 
+                  className={activeDemo === 3 ? 'active' : ''} 
+                  onClick={() => handleDemoSelect('static/videos/demo3.mp4', 3)}
+                >
+                  Demo 3
+                </button>
+              </div>
+
+              <div className="camera-feed demo-feed">
+                {demoState.frame ? (
+                  <img 
+                    src={`data:image/jpeg;base64,${demoState.frame}`} 
+                    alt="Demo feed"
+                    className="live-video-feed"
+                  />
+                ) : (
+                  <div className="video-placeholder demo-placeholder">
+                    <Video size={40} className="camera-icon-placeholder" />
+                    <div className="connecting-text">Select a Demo Video to Start AI Detection</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="camera-stats">
+                <div className="stat">
+                  <Users size={16} />
+                  <span>{demoState.workers} Workers</span>
+                </div>
+                <div className="stat">
+                  <Car size={16} />
+                  <span>{demoState.vehicles} Vehicles</span>
+                </div>
+              </div>
+
+              <div className={`risk-meter ${getSeverityStatus(demoState.riskScore)}`}>
+                <div className="risk-value" style={{ width: `${demoState.riskScore}%` }}></div>
+              </div>
+            </motion.div>
+
             {cameras.map((camera, index) => (
               <motion.div
                 key={camera.id}
@@ -329,6 +440,8 @@ const Dashboard = () => {
           </div>
         </aside>
       </div>
+
+      <DetectionInfo />
     </div>
   );
 };

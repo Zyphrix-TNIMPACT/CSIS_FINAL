@@ -1,0 +1,214 @@
+.cameras-page {
+  min-height: 100vh;
+  background: #F8F6F2;
+}
+
+.cameras-content {
+  padding: 100px 40px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.cameras-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.cameras-header h1 {
+  font-size: 36px;
+  color: #2E2E2E;
+  margin: 0 0 10px 0;
+}
+
+.cameras-header p {
+  color: #999;
+  font-size: 16px;
+  margin: 0;
+}
+
+.cameras-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-box {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: white;
+  padding: 20px 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-box svg {
+  color: #D2B48C;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2E2E2E;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #999;
+}
+
+.cameras-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 25px;
+}
+
+.camera-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.camera-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.camera-preview {
+  background: linear-gradient(135deg, #2E2E2E 0%, #1a1a1a 100%);
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.camera-icon {
+  color: #444;
+}
+
+.status-indicator {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(0,0,0,0.7);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2ECC71;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  background: #2ECC71;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+.camera-info {
+  padding: 25px;
+}
+
+.camera-info h3 {
+  font-size: 13px;
+  color: #999;
+  margin: 0 0 5px 0;
+  font-weight: 600;
+}
+
+.camera-info h2 {
+  font-size: 22px;
+  color: #2E2E2E;
+  margin: 0 0 8px 0;
+}
+
+.location {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 20px 0;
+}
+
+.camera-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.risk-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 2px solid;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.risk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.view-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #D2B48C;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.view-btn:hover {
+  background: #C19A6B;
+  transform: translateX(3px);
+}
+
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.logo span {
+  font-size: 24px;
+  font-weight: 900;
+  color: #D2B48C;
+  letter-spacing: 2px;
+}

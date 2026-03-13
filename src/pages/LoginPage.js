@@ -14,9 +14,6 @@ const LoginPage = () => {
     navigate('/dashboard');
   };
 
-  const handleEmergencyAccess = () => {
-    navigate('/dashboard');
-  };
 
   return (
     <div className="login-page">
@@ -32,7 +29,7 @@ const LoginPage = () => {
             animate={{ y: [0, -10, 0] }}
             transition={{ duration: 4, repeat: Infinity }}
           >
-            <Shield size={120} className="shield-icon" />
+            <img src="/logo.png" alt="CSIS Logo" className="login-logo" />
           </motion.div>
           
           <motion.div
@@ -112,16 +109,6 @@ const LoginPage = () => {
               LOGIN
             </motion.button>
 
-            <motion.button
-              type="button"
-              className="btn btn-emergency"
-              onClick={handleEmergencyAccess}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <AlertTriangle size={18} />
-              EMERGENCY ACCESS (Supervisor)
-            </motion.button>
           </form>
         </div>
       </motion.div>

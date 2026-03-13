@@ -129,6 +129,70 @@
   margin-bottom: 40px;
 }
 
+/* Demo Section Styles */
+.demo-card {
+  border: 2px solid var(--warm-tan);
+  background: rgba(212, 189, 172, 0.05) !important;
+  grid-column: span 2; /* Make it wider across the grid */
+}
+
+.demo-header {
+  background: linear-gradient(135deg, var(--charcoal-black) 0%, #2c3e50 100%) !important;
+  margin: -20px -20px 15px -20px;
+  padding: 15px 20px;
+}
+
+.demo-header .camera-name {
+  color: var(--warm-tan) !important;
+  font-weight: 800;
+}
+
+.status-badge.demo {
+  background: var(--warm-tan);
+  color: var(--charcoal-black);
+}
+
+.demo-controls {
+  display: flex;
+  gap: 10px;
+  padding: 0 0 15px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.demo-controls button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: #666;
+}
+
+.demo-controls button:hover {
+  background: var(--off-white);
+  border-color: var(--warm-tan);
+}
+
+.demo-controls button.active {
+  background: var(--warm-tan);
+  color: var(--charcoal-black);
+  border-color: var(--warm-tan);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.demo-feed {
+  height: 400px !important; /* Larger for the demo */
+}
+
+.demo-placeholder {
+  color: #999;
+}
+
 .camera-card {
   background: white;
   border-radius: 15px;
@@ -452,4 +516,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.logo span {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--warm-tan);
+  letter-spacing: 2px;
 }

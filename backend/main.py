@@ -51,7 +51,7 @@ class VideoProcessor:
     def start(self):
         """Start video processing"""
         if self.source == 0:  # Webcam
-            self.cap = cv2.VideoCapture(0)
+            self.cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
         elif os.path.exists(self.source):  # Video file
             self.cap = cv2.VideoCapture(self.source)
         else:
@@ -146,6 +146,8 @@ async def process_camera_feed(camera_id, processor):
                 'workers_count': risk_info['workers_count'],
                 'vehicles_count': risk_info['vehicles_count'],
                 'incidents': risk_info['incidents'],
+                'persons': [{'center': p['center']} for p in risk_info['persons_data']],
+                'vehicles': [{'center': v['center']} for v in risk_info['vehicles_data']],
                 'frame': frame_base64,
                 'timestamp': datetime.now().isoformat()
             }
@@ -187,9 +189,10 @@ async def handle_incidents(camera_id, risk_info):
         severity = incident['severity']
         
         # Log to database
+        cam_name = f"Demo AI" if camera_id == "demo" else f"Camera {camera_id}"
         incident_id = log_incident(
             camera_id=camera_id,
-            camera_name=f"Camera {camera_id}",
+            camera_name=cam_name,
             incident_type=incident_type,
             severity=severity,
             risk_score=risk_info['risk_score'],
@@ -197,7 +200,7 @@ async def handle_incidents(camera_id, risk_info):
         )
         
         # Trigger voice alert for critical incidents
-        if risk_info['risk_score'] >= 61:  # High or Critical
+        if risk_info['risk_score'] >= 31:  # Medium, High or Critical
             alert_type = incident_type
             if alert_type == 'near_miss':
                 voice_system.announce('near_miss', user_language)
@@ -205,6 +208,10 @@ async def handle_incidents(camera_id, risk_info):
                 voice_system.announce('zone_violation', user_language)
             elif alert_type == 'worker_fall':
                 voice_system.announce('fall', user_language)
+            elif alert_type == 'no_ppe':
+                voice_system.announce('no_helmet', user_language)
+            elif alert_type == 'fire':
+                voice_system.announce('fire', user_language)
         
         # Broadcast alert
         alert_data = {
@@ -260,6 +267,16 @@ async def websocket_endpoint(websocket: WebSocket):
     except WebSocketDisconnect:
         active_connections.remove(websocket)
         print(f"❌ WebSocket disconnected. Total connections: {len(active_connections)}")
+        
+        # If no more connections, shut down the cameras
+        if len(active_connections) == 0:
+            print("🛑 No active connections, stopping all cameras...")
+            cameras_to_stop = list(video_sources.keys())
+            for cam_id in cameras_to_stop:
+                if cam_id in video_sources:
+                    video_sources[cam_id].stop()
+                    del video_sources[cam_id]
+                    processing_active[cam_id] = False
 
 @app.post("/api/auth/login")
 async def login(username: str = Form(...), password: str = Form(...)):
@@ -284,9 +301,13 @@ async def register(username: str = Form(...), password: str = Form(...), phone_n
     return {'success': False, 'message': 'Username already exists'}
 
 @app.post("/api/camera/start")
-async def start_camera(camera_id: int = Form(...), source: str = Form("0")):
+async def start_camera(camera_id: str = Form(None), source: str = Form(None)):
     """Start camera processing"""
+    print(f"DEBUG RECV: camera_id={camera_id}, source={source}")
     global video_sources, processing_active
+    
+    if camera_id is None:
+        return {'success': False, 'message': 'camera_id is required'}
     
     # Convert source
     if source == "webcam" or source == "0":
@@ -304,6 +325,12 @@ async def start_camera(camera_id: int = Form(...), source: str = Form("0")):
         
         # Load hazard zones
         zones = get_safety_zones(camera_id)
+        if not zones and "demo" in str(camera_id):
+            # Provide default zones for demo mode if not in DB
+            zones = [
+                {'name': 'Restricted Zone', 'type': 'danger', 'coordinates': [100, 100, 300, 300]},
+                {'name': 'Loading Area', 'type': 'warning', 'coordinates': [400, 200, 600, 400]}
+            ]
         hazard_zones[camera_id] = zones
         
         # Start processing in background
@@ -367,6 +394,33 @@ async def set_language(language: str = Form(...)):
         user_language = language
         return {'success': True, 'message': f'Language set to {language}'}
     return {'success': False, 'message': 'Invalid language'}
+
+@app.get("/api/settings")
+async def get_settings():
+    """Get current system settings"""
+    return {
+        'success': True,
+        'settings': {
+            'alertThreshold': 70,
+            'autoAlert': True,
+            'soundAlerts': True,
+            'emailNotifications': True,
+            'detectionSensitivity': 'medium',
+            'recordIncidents': True,
+            'cameraResolution': '720p',
+            'frameRate': 30
+        }
+    }
+
+@app.post("/api/settings/save")
+async def save_settings(settings: dict):
+    """Save system settings"""
+    try:
+        print(f"✅ Settings saved: {settings}")
+        # In production, save to database
+        return {'success': True, 'message': 'Settings saved successfully'}
+    except Exception as e:
+        return {'success': False, 'message': str(e)}
 
 @app.post("/api/upload/video")
 async def upload_video(file: UploadFile = File(...)):

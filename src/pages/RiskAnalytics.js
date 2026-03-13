@@ -1,10 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, AlertTriangle, Activity } from 'lucide-react';
+import { TrendingUp, AlertTriangle, Activity, ArrowLeft } from 'lucide-react';
 import './RiskAnalytics.css';
 
 const RiskAnalytics = () => {
+  const navigate = useNavigate();
   const riskDistribution = [
     { name: 'Zone A', value: 35, color: '#E74C3C' },
     { name: 'Zone B', value: 28, color: '#F39C12' },
@@ -30,7 +32,30 @@ const RiskAnalytics = () => {
 
   return (
     <div className="risk-analytics">
-      <h1 className="analytics-title">Risk Analytics Dashboard</h1>
+      <nav className="top-nav">
+        <div className="nav-left">
+          <div className="logo">
+            <img src="/logo.png" alt="CSIS" className="nav-logo" />
+            <span>CSIS</span>
+          </div>
+          <div className="nav-links">
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/dashboard'); }}>Dashboard</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/cameras'); }}>Cameras</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/digital-twin'); }}>Digital Twin</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/incidents'); }}>Incidents</a>
+            <a href="#" className="active" onClick={(e) => { e.preventDefault(); navigate('/analytics'); }}>Analytics</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate('/settings'); }}>Settings</a>
+          </div>
+        </div>
+        <button className="logout-btn" onClick={() => navigate('/login')}>Logout</button>
+      </nav>
+
+      <div className="analytics-header">
+        <button className="back-btn" onClick={() => navigate('/dashboard')}>
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="analytics-title">Risk Analytics Dashboard</h1>
+      </div>
 
       <div className="analytics-grid">
         <motion.div

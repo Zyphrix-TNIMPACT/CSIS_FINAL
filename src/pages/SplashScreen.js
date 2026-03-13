@@ -1,19 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { Camera, Shield } from 'lucide-react';
 import './SplashScreen.css';
 
 const SplashScreen = () => {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      navigate('/login');
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [navigate]);
-
   return (
     <div className="splash-screen">
       <div className="scan-overlay"></div>
@@ -29,8 +19,7 @@ const SplashScreen = () => {
           animate={{ rotate: [0, 5, -5, 0] }}
           transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
         >
-          <Shield size={80} className="logo-icon" />
-          <Camera size={40} className="camera-icon" />
+          <img src="/logo.png" alt="CSIS Logo" className="splash-logo" />
         </motion.div>
 
         <motion.h1

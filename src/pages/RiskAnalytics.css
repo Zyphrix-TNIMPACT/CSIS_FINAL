@@ -1,19 +1,31 @@
 .risk-analytics {
-  padding: 30px;
-  background: var(--off-white);
   min-height: 100vh;
+  background: var(--off-white);
+}
+
+.analytics-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 100px 40px 20px;
+  max-width: 1600px;
+  margin: 0 auto;
 }
 
 .analytics-title {
   font-size: 32px;
-  margin-bottom: 30px;
+  margin: 0;
   color: var(--charcoal-black);
+  flex: 1;
 }
 
 .analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 25px;
+  padding: 20px 40px;
+  max-width: 1600px;
+  margin: 0 auto;
 }
 
 .analytics-card {
